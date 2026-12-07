@@ -1,8 +1,8 @@
 # token-radar
 
 [![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
-[![rank](https://make.fun/badge/token-radar-01/Doris09210/token-radar/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
-[![reward](https://make.fun/badge/token-radar-01/Doris09210/token-radar/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![rank](https://make.fun/badge/token-radar-01/Doris09210/token-radar-/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![reward](https://make.fun/badge/token-radar-01/Doris09210/token-radar-/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 
 A token launch radar: 197 pre-token DefiLlama protocols ranked by implied launch value, each with a concrete farm plan, on a static dashboard that runs with no network. The watchlist of 40 protocols (TVL ≥ $50M, no token on record) is covered in full; the early radar adds 157 pre-token protocols below that floor. The implied value of every row is computed by one function of the snapshot figures — TVL, seven-day growth, age with no token, chain count, and a peer multiple calibrated from the market caps of live-token protocols in the same category, in the same snapshot. Nothing is hand-picked and no protocol name is special-cased.
 
