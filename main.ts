@@ -24,7 +24,7 @@
 // first, so a re-run never leaves a stale file behind, and every write is
 // deterministic: two runs of the same snapshot write the same bytes.
 
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { boardIssue, buildRadar, dataScript, parseSnapshot } from './lib/model.ts';
@@ -34,7 +34,7 @@ import { buildDossier } from './vendor/makefun-board.ts';
 const ROOT = dirname(fileURLToPath(import.meta.url));
 
 /** Where the grader's snapshot lives when no --input is given. */
-const DEFAULT_INPUT = '/input/snapshot.json';
+const DEFAULT_INPUT = join(process.env.MAKEFUN_INPUT_DIR ?? '/input', 'snapshot.json');
 
 /** Where the grader's outputs go when no --output is given. */
 const DEFAULT_OUTPUT = '/output';
@@ -115,7 +115,13 @@ function main(): void {
     throw new Error(`board refused: ${issue}`);
   }
 
-  rmSync(outputDir, { recursive: true, force: true });
+  // Empty the output directory's contents, never the directory itself: in
+  // the grader /output is a mount point the program cannot remove, rename
+  // or chmod (trying exits 1 with EACCES), and it starts empty anyway.
+  mkdirSync(outputDir, { recursive: true });
+  for (const entry of readdirSync(outputDir)) {
+    rmSync(join(outputDir, entry), { recursive: true, force: true });
+  }
   mkdirSync(join(outputDir, 'dashboard'), { recursive: true });
   mkdirSync(join(outputDir, 'screenshots'), { recursive: true });
 
@@ -123,7 +129,23 @@ function main(): void {
   writeFileSync(join(outputDir, 'data.js'), dataScript(radar), 'utf8');
   cpSync(join(ROOT, 'dashboard'), join(outputDir, 'dashboard'), { recursive: true });
   cpSync(join(ROOT, 'screenshots'), join(outputDir, 'screenshots'), { recursive: true });
+  // The grader reads /output as another user: copied files arrive with the
+  // repository's read-only modes, so leave every directory 0755 and every
+  // file 0644.
+  const fixModes = (dir: string): void => {
+    chmodSync(dir, 0o755);
+    for (const entry of readdirSync(dir)) {
+      const path = join(dir, entry);
+      if (statSync(path).isDirectory()) fixModes(path);
+      else chmodSync(path, 0o644);
+    }
+  };
+  fixModes(join(outputDir, 'dashboard'));
+  fixModes(join(outputDir, 'screenshots'));
   writeFileSync(join(outputDir, 'dossier.json'), buildDossier(outputDir, { text_max_bytes: DOSSIER_TEXT_MAX_BYTES }));
+  for (const name of ['board.json', 'data.js', 'dossier.json']) {
+    chmodSync(join(outputDir, name), 0o644);
+  }
 
   const top = board[0]!;
   const early = board.length - snapshot.watchlist.length;
